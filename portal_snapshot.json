@@ -1,0 +1,151 @@
+{
+  "sales": {
+    "total_transactions": 1000095,
+    "net_sales_revenue": 245694504666.52
+  },
+  "returns": {
+    "total_returns": 100000,
+    "transaction_return_rate_pct": 10.0
+  },
+  "inventory": {
+    "snapshot": "2026-12-15",
+    "total_available_units": 62467085.0,
+    "replenishment_candidates": 30378,
+    "total_warehouses": 25
+  },
+  "regions": [
+    {
+      "region": "Central",
+      "total_transactions": 199991,
+      "net_sales_revenue": 49098557592.92
+    },
+    {
+      "region": "East",
+      "total_transactions": 200307,
+      "net_sales_revenue": 49271681361.4
+    },
+    {
+      "region": "North",
+      "total_transactions": 200317,
+      "net_sales_revenue": 49205675333.23
+    },
+    {
+      "region": "South",
+      "total_transactions": 199900,
+      "net_sales_revenue": 49071774629.62
+    },
+    {
+      "region": "West",
+      "total_transactions": 199580,
+      "net_sales_revenue": 49046815749.35
+    }
+  ],
+  "warehouses": [
+    {
+      "warehouse_id": "W001",
+      "candidates": 1196
+    },
+    {
+      "warehouse_id": "W002",
+      "candidates": 1228
+    },
+    {
+      "warehouse_id": "W003",
+      "candidates": 1214
+    },
+    {
+      "warehouse_id": "W004",
+      "candidates": 1222
+    },
+    {
+      "warehouse_id": "W005",
+      "candidates": 1225
+    },
+    {
+      "warehouse_id": "W006",
+      "candidates": 1231
+    },
+    {
+      "warehouse_id": "W007",
+      "candidates": 1204
+    },
+    {
+      "warehouse_id": "W008",
+      "candidates": 1246
+    },
+    {
+      "warehouse_id": "W009",
+      "candidates": 1115
+    },
+    {
+      "warehouse_id": "W010",
+      "candidates": 1225
+    },
+    {
+      "warehouse_id": "W011",
+      "candidates": 1234
+    },
+    {
+      "warehouse_id": "W012",
+      "candidates": 1219
+    },
+    {
+      "warehouse_id": "W013",
+      "candidates": 1191
+    },
+    {
+      "warehouse_id": "W014",
+      "candidates": 1248
+    },
+    {
+      "warehouse_id": "W015",
+      "candidates": 1238
+    },
+    {
+      "warehouse_id": "W016",
+      "candidates": 1196
+    },
+    {
+      "warehouse_id": "W017",
+      "candidates": 1197
+    },
+    {
+      "warehouse_id": "W018",
+      "candidates": 1209
+    },
+    {
+      "warehouse_id": "W019",
+      "candidates": 1257
+    },
+    {
+      "warehouse_id": "W020",
+      "candidates": 1227
+    },
+    {
+      "warehouse_id": "W021",
+      "candidates": 1224
+    },
+    {
+      "warehouse_id": "W022",
+      "candidates": 1212
+    },
+    {
+      "warehouse_id": "W023",
+      "candidates": 1187
+    },
+    {
+      "warehouse_id": "W024",
+      "candidates": 1246
+    },
+    {
+      "warehouse_id": "W025",
+      "candidates": 1187
+    }
+  ],
+  "item": {
+    "warehouse_id": "W006",
+    "product_id": "P09512",
+    "quantity_on_hand": 500,
+    "reorder_level": 74
+  }
+}

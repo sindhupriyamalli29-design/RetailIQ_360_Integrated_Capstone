@@ -1,5 +1,11 @@
 # RetailIQ 360
 
+## Browser demonstration
+
+The [Streamlit portal](streamlit_app.py) lets a reviewer explore regional sales, simulate a shortage at W006 and record a decision on Gemini advice. The simulation runs independently of the desktop database. Reviewer access and model credentials are configured by the host.
+
+**Hosting status** · A public app URL is pending verification. See the [deployment guide](DEPLOYMENT.md) and [verification report](docs/portal-verification.md).
+
 Retail managers need to know which products are selling, where returns are concentrated, and which warehouses need stock. RetailIQ 360 brings sales, returns and inventory into a common reporting model and lets a reviewer investigate a stock shortage before deciding whether to replenish.
 
 ## Architecture

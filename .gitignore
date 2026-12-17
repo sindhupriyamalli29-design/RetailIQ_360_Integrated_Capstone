@@ -84,3 +84,7 @@ temp/
 *.swp
 *~
 *.zip
+
+.streamlit/secrets.toml
+*.toml.local
+*secrets*.toml
