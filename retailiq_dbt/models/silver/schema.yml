@@ -1,0 +1,41 @@
+
+version: 2
+
+models:
+  - name: silver_sales
+    description: "Cleaned and deduplicated retail sales transactions."
+
+    columns:
+      - name: transaction_id
+        description: "Unique identifier for each sale."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: transaction_date
+        data_tests:
+          - not_null
+
+      - name: customer_id
+        data_tests:
+          - not_null
+
+      - name: product_id
+        data_tests:
+          - not_null
+
+      - name: region
+        data_tests:
+          - not_null
+
+      - name: quantity
+        data_tests:
+          - not_null
+
+      - name: unit_price
+        data_tests:
+          - not_null
+
+      - name: discount_pct
+        data_tests:
+          - not_null

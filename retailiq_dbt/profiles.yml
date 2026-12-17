@@ -1,0 +1,9 @@
+
+retailiq_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/retailiq.duckdb
+      schema: main
+      threads: 4

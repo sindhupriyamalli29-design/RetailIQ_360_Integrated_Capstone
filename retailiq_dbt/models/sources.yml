@@ -1,0 +1,13 @@
+
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: customers
+      - name: products
+      - name: sales
+      - name: suppliers
+      - name: inventory
+      - name: returns
