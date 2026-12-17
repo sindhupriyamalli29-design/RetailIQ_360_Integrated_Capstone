@@ -33,6 +33,29 @@ page(3)
 assert app.metric[0].value == "500"
 click("Simulate Stock Shortage")
 assert [m.value for m in app.metric] == ["20", "74", "54", "HIGH"]
+app.secrets.clear()
+app.secrets["review"] = {"REVIEWER_PASSWORD": secrets.token_urlsafe(24)}
+page(4)
+assert "before any [section]" in app.warning[0].value
+assert not app.text_input
+for invalid, message in [
+    (secrets.randbits(60), "quoted TOML string"),
+    ({"nested": secrets.token_hex(16)}, "quoted TOML string"),
+    ("  ", "16 to 256"),
+    (" " + secrets.token_hex(8)[:15] + " ", "16 to 256"),
+    (secrets.token_hex(129), "16 to 256"),
+]:
+    app.secrets["REVIEWER_PASSWORD"] = invalid
+    check()
+    assert message in app.warning[0].value and not app.text_input
+for size in (16, 256):
+    candidate = secrets.token_hex(size // 2)
+    app.secrets["REVIEWER_PASSWORD"] = " " + candidate + " "
+    check()
+    assert app.text_input and not app.json
+    app.text_input[0].input(candidate)
+    click("Unlock reviewer controls")
+    assert not app.text_input
 password = secrets.token_urlsafe(24)
 app.secrets["REVIEWER_PASSWORD"] = password
 app.secrets["GEMINI_API_KEY"] = secrets.token_urlsafe(24)

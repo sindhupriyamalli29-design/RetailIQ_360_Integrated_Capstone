@@ -8,6 +8,12 @@
 
 See [Streamlit deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
+## Reviewer access
+
+The app reads the exact, case-sensitive top-level key `REVIEWER_PASSWORD` from `st.secrets`. Place this quoted string above any TOML section header. A nested key or an environment variable alone will not configure the gate. The app trims outer whitespace from the setting and accepts 16 through 256 characters. Enter the resulting password exactly. A random password of at least 24 characters is recommended.
+
+The warning identifies a missing top-level key, a non-string value or a length problem. Correct the entry in the deployed app's Settings → Secrets and save. Refresh after the app updates. Reboot only if the change has not loaded. If the older generic warning persists, check that the deployment tracks master and streamlit_app.py. Changes to the reviewer password invalidate prior access on the next rerun.
+
 ## Local verification
 
 Use a clean Python 3.13 environment from the repository root.

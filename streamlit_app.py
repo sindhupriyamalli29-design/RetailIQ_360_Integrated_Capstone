@@ -1,6 +1,7 @@
 """RetailIQ 360 mentor portal. No database or cloud pipeline connections."""
 import hmac
 import json
+import secrets
 import threading
 import time
 import uuid
@@ -23,11 +24,32 @@ s.setdefault("shortage", False)
 s.setdefault("pending", None)
 
 
-def secret(name):
+def read_setting(name):
     try:
-        return str(st.secrets.get(name, "")).strip()
+        return st.secrets.get(name)
     except FileNotFoundError:
-        return ""
+        return None
+
+
+def secret(name):
+    value = read_setting(name)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def reviewer_password():
+    value = read_setting("REVIEWER_PASSWORD")
+    if value is None:
+        reason = "Set REVIEWER_PASSWORD at the top of Streamlit Secrets, before any [section]."
+    elif not isinstance(value, str):
+        reason = "REVIEWER_PASSWORD must be a quoted TOML string."
+    elif not 16 <= len(value.strip()) <= 256:
+        reason = "REVIEWER_PASSWORD must contain 16 to 256 characters after trimming outer whitespace."
+    else:
+        return value.strip()
+    s.pop("until", None)
+    s.pop("reviewer_tag", None)
+    st.warning("Reviewer access is unavailable. " + reason)
+    st.stop()
 
 
 @st.cache_resource
@@ -151,16 +173,18 @@ elif page in pages[3:5]:
                     args=(True,), type="primary")
         right.button("Reset demo", on_click=set_stock, args=(False,))
         st.caption("Reset discards pending advice and retains decisions in this session.")
-    password = secret("REVIEWER_PASSWORD")
+    password = reviewer_password()
     key = secret("GEMINI_API_KEY")
-    if len(password) < 16:
-        st.warning("Reviewer access is unavailable. The host must configure a strong reviewer password.")
-        st.stop()
-    if s.get("until", 0) <= time.time():
+    # Invalidate existing access after rotation without storing the password.
+    nonce = s.setdefault("reviewer_nonce", secrets.token_bytes(32))
+    tag = hmac.digest(nonce, password.encode(), "sha256")
+    if s.get("until", 0) <= time.time() or not hmac.compare_digest(s.get("reviewer_tag", b""), tag):
+        s.pop("reviewer_tag", None)
         with st.form("review", clear_on_submit=True):
             entered = st.text_input("Reviewer password", type="password", max_chars=256)
             if st.form_submit_button("Unlock reviewer controls"):
                 if hmac.compare_digest(entered.encode(), password.encode()):
+                    s.reviewer_tag = tag
                     s.until = time.time() + 1800
                     st.rerun()
                 else:
