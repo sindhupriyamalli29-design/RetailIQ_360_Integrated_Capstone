@@ -11,8 +11,8 @@ from azure.storage.filedatalake import DataLakeServiceClient
 # RetailIQ 360 - Microsoft Fabric Configuration
 # --------------------------------------------------
 
-WORKSPACE_ID = "<YOUR_WORKSPACE_ID>"
-LAKEHOUSE_ID = "<YOUR_LAKEHOUSE_ID>"
+WORKSPACE_ID = "dd4e5ba4-d09f-4b28-8d50-bd57f41d3080"
+LAKEHOUSE_ID = "3735939b-e840-42aa-8780-ce06aa0c0c8e"
 
 ONELAKE_URL = "https://onelake.dfs.fabric.microsoft.com"
 
@@ -173,8 +173,6 @@ def check_gold_upload_status(directory):
     print("Missing:", missing)
 
     return changed, missing
-
-
 
 def sync_gold_files(directory):
     print("\nStarting safe Gold file synchronization...")

@@ -1,0 +1,230 @@
+{
+  "version": "1.0.0",
+  "periods": {
+    "sales": {
+      "start": "2025-01-01",
+      "end": "2026-12-16"
+    },
+    "returns": {
+      "start": "2025-01-02",
+      "end": "2026-12-15"
+    },
+    "inventory": {
+      "as_of": "2026-12-15"
+    }
+  },
+  "aligned_sales_through": "2026-12-15",
+  "money": "Integer hundredths (_100), currency unspecified. Cast Gold DOUBLE net_amount to DECIMAL(18,2) per transaction before summation. Source binary rounding remains.",
+  "refund_rounding": {
+    "full_refunds_one_cent_above_net": 145,
+    "policy": "Verified Python generator rounding. Preserve recorded refunds."
+  },
+  "returns": "product_monthly uses sale cohorts. return_metrics uses event month. Dates capped on 2026-12-15. Recent cohorts have incomplete observation.",
+  "privacy": "Customer totals and separate full-period cuts only. Null means suppressed. If a single or repeat cell is below 10, withhold both across that partition. Operational product aggregates may be sparse. No customer dimension on these rows.",
+  "coverage": "Only observed sales, sale months and return event groups. All suppliers included. Zero linked products means no inventory exposure basis. Do not combine grains.",
+  "base_sha256": {
+    "portal_snapshot.json": "5ef0fd8b2fac8f5c7bca1374da6e62c31d166875d844cec838a5ea7945b7a7da",
+    "portal_assets/products.json.gz": "10c1fde4de2f62c79dc45d1e17649ffe27df5d38f4143c5ad16fef276c034149",
+    "portal_assets/inventory_snapshot.json.gz": "32f18d7b1a71e068aaa74e2f2556dc557a840b521eeb322981231be51474f6fa"
+  },
+  "reconciled_totals": {
+    "transactions": 1000095,
+    "units_sold": 5505424,
+    "gross_100": 27300877906806,
+    "net_100": 24569450466652,
+    "returns": 100000,
+    "returned_units": 324694,
+    "refunds_100": 1446706495639,
+    "aligned_transactions": 999995,
+    "aligned_net_100": 24567946134800,
+    "inventory_records": 250000,
+    "available_units": 62467085,
+    "stockouts": 504,
+    "low_stock": 29874,
+    "at_threshold": 473,
+    "gap": 1044135
+  },
+  "assets": {
+    "sales_trends": {
+      "columns": [
+        "sale_day",
+        "sales_region",
+        "category",
+        "transactions",
+        "units_sold",
+        "gross_100",
+        "net_100"
+      ],
+      "key": [
+        "sale_day",
+        "sales_region",
+        "category"
+      ],
+      "rows": 17875,
+      "sources": [
+        "main_gold.fact_sales",
+        "main_gold.dim_product"
+      ],
+      "bytes": 317319,
+      "uncompressed_bytes": 1182050,
+      "sha256": "cd5467cb091b72c549a780ea812212851ad2f47e17e8ad301be8e16bd6790663"
+    },
+    "customer_metrics": {
+      "columns": [
+        "dimension",
+        "segment",
+        "registered",
+        "active",
+        "repeat",
+        "single",
+        "transactions",
+        "net_100"
+      ],
+      "key": [
+        "dimension",
+        "segment"
+      ],
+      "rows": 8,
+      "sources": [
+        "main_gold.fact_sales",
+        "main_gold.dim_customer"
+      ],
+      "bytes": 358,
+      "uncompressed_bytes": 685,
+      "sha256": "3d4150acae2cc35d7275cd534504d1ce04f51abe0ea7b68e0995d7bf26d34ad4"
+    },
+    "product_performance": {
+      "columns": [
+        "product_id",
+        "category",
+        "supplier_ref",
+        "transactions",
+        "units_sold",
+        "gross_100",
+        "net_100",
+        "returns",
+        "returned_units",
+        "refunds_100",
+        "aligned_transactions",
+        "aligned_net_100",
+        "inventory_records",
+        "available_units",
+        "stockouts",
+        "low_stock",
+        "at_threshold",
+        "gap"
+      ],
+      "key": [
+        "product_id"
+      ],
+      "rows": 10000,
+      "sources": [
+        "product_monthly",
+        "main_silver.silver_inventory",
+        "main_gold.fact_sales",
+        "main_gold.dim_product"
+      ],
+      "bytes": 389627,
+      "uncompressed_bytes": 1100485,
+      "sha256": "b279073c11a87374dd97ae277e8d225a443eb8e2e4d7df56b00b9f298dfcf841"
+    },
+    "product_monthly": {
+      "columns": [
+        "sale_month",
+        "product_id",
+        "transactions",
+        "units_sold",
+        "gross_100",
+        "net_100",
+        "returns",
+        "returned_units",
+        "refunds_100"
+      ],
+      "key": [
+        "sale_month",
+        "product_id"
+      ],
+      "rows": 235516,
+      "sources": [
+        "main_gold.fact_sales",
+        "raw.returns",
+        "main_silver.silver_sales"
+      ],
+      "bytes": 3975390,
+      "uncompressed_bytes": 12448968,
+      "sha256": "ae93a669da6e0a6d16fe8d21a63200e6b187190a1be57b4d83c9db3714038770"
+    },
+    "return_metrics": {
+      "columns": [
+        "return_month",
+        "category",
+        "return_reason",
+        "returns",
+        "returned_units",
+        "refunds_100"
+      ],
+      "key": [
+        "return_month",
+        "category",
+        "return_reason"
+      ],
+      "rows": 600,
+      "sources": [
+        "raw.returns",
+        "main_gold.fact_sales",
+        "main_gold.dim_product"
+      ],
+      "bytes": 8137,
+      "uncompressed_bytes": 37661,
+      "sha256": "a7f660060b09853ec04c165ba839f517886d7be9c4143035556b6046b0a781a3"
+    },
+    "supplier_lookup": {
+      "columns": [
+        "supplier_ref",
+        "country"
+      ],
+      "key": [
+        "supplier_ref"
+      ],
+      "rows": 5000,
+      "sources": [
+        "raw.suppliers"
+      ],
+      "bytes": 14894,
+      "uncompressed_bytes": 95087,
+      "sha256": "7955c5d15a1bbb0090d8f741a2f5d0fbc8beb276ab22520dae10a9fd2e6c98ec"
+    },
+    "supplier_metrics": {
+      "columns": [
+        "supplier_ref",
+        "products",
+        "transactions",
+        "units_sold",
+        "gross_100",
+        "net_100",
+        "returns",
+        "returned_units",
+        "refunds_100",
+        "aligned_transactions",
+        "aligned_net_100",
+        "inventory_records",
+        "available_units",
+        "stockouts",
+        "low_stock",
+        "at_threshold",
+        "gap"
+      ],
+      "key": [
+        "supplier_ref"
+      ],
+      "rows": 5000,
+      "sources": [
+        "product_performance",
+        "supplier_lookup"
+      ],
+      "bytes": 164289,
+      "uncompressed_bytes": 431663,
+      "sha256": "6c62dcfd42078526385e21570d32766a08b7e63230ee4e0cd6a7915a3ff097d6"
+    }
+  }
+}

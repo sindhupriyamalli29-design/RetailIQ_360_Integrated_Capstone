@@ -16,26 +16,26 @@ def click(label):
     check()
 
 
-def page(index):
-    app.radio[0].set_value(app.radio[0].options[index])
+def page(name):
+    app.radio[0].set_value(name)
     check()
 
 
 check()
-page(1)
+page("Executive Dashboard")
 assert app.metric[1].value == "1,000,095"
 app.selectbox[0].select("North")
 check()
 assert app.metric[1].value == "200,317"
-page(2)
-page(5)
-page(3)
+page("Data Engineering & Fabric")
+page("Final Submission")
+page("AI Inventory Advisor")
 assert app.metric[0].value == "500"
 click("Simulate Stock Shortage")
 assert [m.value for m in app.metric] == ["20", "74", "54", "HIGH"]
 app.secrets.clear()
 app.secrets["review"] = {"REVIEWER_PASSWORD": secrets.token_urlsafe(24)}
-page(4)
+page("Human Approval")
 assert "before any [section]" in app.warning[0].value
 assert not app.text_input
 for invalid, message in [
@@ -59,7 +59,7 @@ for size in (16, 256):
 password = secrets.token_urlsafe(24)
 app.secrets["REVIEWER_PASSWORD"] = password
 app.secrets["GEMINI_API_KEY"] = secrets.token_urlsafe(24)
-page(4)
+page("Human Approval")
 assert not any(b.label == "Approve" for b in app.button)
 app.text_input[0].input("incorrect")
 click("Unlock reviewer controls")
@@ -71,21 +71,21 @@ with patch("portal_gemini.genai.Client") as client:
         '{"recommendations":[{"warehouse_id":"W006","product_id":"P09512",'
         '"recommendation":"Test fixture for human review"}]}')
     for choice in ["Approve", "Reject", "Skip"]:
-        page(3)
+        page("AI Inventory Advisor")
         # Reset only the test process rate limiter between independent scenarios.
         import streamlit as st
         st.cache_resource.clear()
         click("Generate Gemini recommendation")
         assert app.session_state.pending
-        page(4)
+        page("Human Approval")
         click(choice)
         row = app.session_state.audit[0]
         assert row["decision"] == choice.upper() and row["execution_status"] == "NOT_EXECUTED"
     assert len({r["recommendation_id"] for r in app.session_state.audit}) == 3
-    page(3)
+    page("AI Inventory Advisor")
     click("Reset demo")
     assert app.metric[0].value == "500" and len(app.session_state.audit) == 3
     click("Lock reviewer controls")
-    page(4)
+    page("Human Approval")
     assert not app.json
 print("Portal smoke checks passed. Gemini transport mocked.")

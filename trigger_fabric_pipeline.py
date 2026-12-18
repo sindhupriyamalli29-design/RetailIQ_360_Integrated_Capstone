@@ -3,8 +3,8 @@ import time
 import requests
 from azure.identity import InteractiveBrowserCredential
 
-WORKSPACE_ID = "<YOUR_WORKSPACE_ID>"
-PIPELINE_ID = "<YOUR_PIPELINE_ID>"
+WORKSPACE_ID = "dd4e5ba4-d09f-4b28-8d50-bd57f41d3080"
+PIPELINE_ID = "e0e78e34-f69c-4722-8b75-e4c83cfc97ef"
 
 BASE_URL = "https://api.fabric.microsoft.com/v1"
 

@@ -15,7 +15,14 @@ st.set_page_config(page_title="RetailIQ 360", layout="wide")
 root = Path(__file__).parent
 repo = "https://github.com/sindhupriyamalli29-design/RetailIQ_360_Integrated_Capstone"
 source = repo + "/blob/master/"
-data = json.loads((root / "portal_snapshot.json").read_text())
+
+@st.cache_data(max_entries=1, show_spinner=False)
+def load_snapshot(path, modified_ns):
+    return json.loads(path.read_bytes())
+
+
+snapshot = root / "portal_snapshot.json"
+data = load_snapshot(snapshot, snapshot.stat().st_mtime_ns)
 item = data["item"]
 inventory = data["inventory"]
 s = st.session_state
@@ -52,6 +59,30 @@ def reviewer_password():
     st.stop()
 
 
+def require_reviewer():
+    """Stop execution until this session passes the shared reviewer gate."""
+    password = reviewer_password()
+    # Invalidate existing access after rotation without storing the password.
+    nonce = s.setdefault("reviewer_nonce", secrets.token_bytes(32))
+    tag = hmac.digest(nonce, password.encode(), "sha256")
+    if s.get("until", 0) <= time.time() or not hmac.compare_digest(s.get("reviewer_tag", b""), tag):
+        s.pop("reviewer_tag", None)
+        with st.form("review", clear_on_submit=True):
+            entered = st.text_input("Reviewer password", type="password", max_chars=256)
+            if st.form_submit_button("Unlock reviewer controls"):
+                if hmac.compare_digest(entered.encode(), password.encode()):
+                    s.reviewer_tag = tag
+                    s.until = time.time() + 1800
+                    st.rerun()
+                else:
+                    time.sleep(1)
+                    st.error("Access denied.")
+        st.stop()
+    if st.button("Lock reviewer controls"):
+        s.until = 0
+        st.rerun()
+
+
 @st.cache_resource
 def quota():
     return threading.Lock(), []
@@ -83,7 +114,8 @@ def decide(choice):
     s.decision = choice
 
 
-pages = ["Project Overview", "Executive Dashboard", "Data Engineering & Fabric",
+pages = ["Project Overview", "Executive Dashboard", "AI Business Copilot", "Inventory Risk Heatmap",
+         "Data Engineering & Fabric",
          "AI Inventory Advisor", "Human Approval", "Final Submission"]
 with st.sidebar:
     st.title("RetailIQ 360")
@@ -95,7 +127,7 @@ with st.sidebar:
 
 st.caption("RETAILIQ 360   /   MENTOR DEMO")
 st.title(page)
-if page == pages[0]:
+if page == "Project Overview":
     st.subheader("From a sales summary to a warehouse decision")
     st.write("Regional sales totals can hide a shortage at one warehouse. Explore the reporting "
              "model, then investigate a single product and decide whether to act on Gemini’s advice.")
@@ -113,7 +145,7 @@ if page == pages[0]:
              "snapshot, so exploring the dashboard never triggers Fabric or changes warehouse data.")
     st.info("Start with Executive Dashboard. Then open AI Inventory Advisor and simulate a shortage.")
 
-elif page == pages[1]:
+elif page == "Executive Dashboard":
     st.caption("Saved Gold results · Inventory as of " + inventory["snapshot"] +
                " · Sales amounts in source units, currency unspecified")
     regions = pd.DataFrame(data["regions"]).set_index("region")
@@ -137,7 +169,27 @@ elif page == pages[1]:
     limit = st.slider("Show highest counts", 5, len(sites), 10)
     st.bar_chart(sites.nlargest(limit, "candidates"), sort=False, color="#4164A5", height=260)
 
-elif page == pages[2]:
+    from portal_summary import render_summary
+
+    st.subheader("AI Executive Summary")
+    st.caption("Company-wide snapshot across all regions. Dashboard filters and simulated stock changes "
+               "do not affect this report. Reviewer access required.")
+    require_reviewer()
+    render_summary(data, secret, reserve)
+
+elif page == "AI Business Copilot":
+    st.caption("Read-only analysis of the saved retail snapshot. Amounts use unspecified source units.")
+    require_reviewer()
+    from portal_copilot import render_copilot
+
+    render_copilot(data, secret, reserve)
+
+elif page == "Inventory Risk Heatmap":
+    from portal_heatmap import render_heatmap
+
+    render_heatmap(data)
+
+elif page == "Data Engineering & Fabric":
     st.markdown("**Bronze / raw** · Synthetic CSV and SQLite sources land in DuckDB.\n\n"
                 "**Silver** · dbt applies sales rules and calculates inventory status.\n\n"
                 "**Gold** · Dimensions, sales facts and KPI tables feed Parquet exports. "
@@ -150,7 +202,7 @@ elif page == pages[2]:
     tests = (root / "docs/dbt-results.md").read_text()
     st.markdown(tests.replace("# dbt test results", "### Saved dbt results"))
 
-elif page in pages[3:5]:
+elif page in ("AI Inventory Advisor", "Human Approval"):
     record = dict(item)
     if s.shortage:
         record["quantity_on_hand"] = 20
@@ -163,7 +215,7 @@ elif page in pages[3:5]:
     for col, label, value in zip(cols, ["On hand", "Reorder level", "Gap", "Risk"],
                                  [qty, record["reorder_level"], gap, risk]):
         col.metric(label, value)
-    if page == pages[3]:
+    if page == "AI Inventory Advisor":
         if gap:
             st.warning("Simulated shortage · 500 → 20 units. The gap is not a purchase quantity.")
         else:
@@ -173,29 +225,10 @@ elif page in pages[3:5]:
                     args=(True,), type="primary")
         right.button("Reset demo", on_click=set_stock, args=(False,))
         st.caption("Reset discards pending advice and retains decisions in this session.")
-    password = reviewer_password()
-    key = secret("GEMINI_API_KEY")
-    # Invalidate existing access after rotation without storing the password.
-    nonce = s.setdefault("reviewer_nonce", secrets.token_bytes(32))
-    tag = hmac.digest(nonce, password.encode(), "sha256")
-    if s.get("until", 0) <= time.time() or not hmac.compare_digest(s.get("reviewer_tag", b""), tag):
-        s.pop("reviewer_tag", None)
-        with st.form("review", clear_on_submit=True):
-            entered = st.text_input("Reviewer password", type="password", max_chars=256)
-            if st.form_submit_button("Unlock reviewer controls"):
-                if hmac.compare_digest(entered.encode(), password.encode()):
-                    s.reviewer_tag = tag
-                    s.until = time.time() + 1800
-                    st.rerun()
-                else:
-                    time.sleep(1)
-                    st.error("Access denied.")
-        st.stop()
+    require_reviewer()
     authorized = True
-    if st.button("Lock reviewer controls"):
-        s.until = 0
-        st.rerun()
-    if page == pages[3]:
+    key = secret("GEMINI_API_KEY")
+    if page == "AI Inventory Advisor":
         if not key:
             st.warning("Gemini is unavailable. Configure the hosting secret to enable generation.")
         if st.button("Generate Gemini recommendation", disabled=not (key and gap) or bool(s.pending)):
